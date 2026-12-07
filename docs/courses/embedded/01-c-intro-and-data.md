@@ -95,7 +95,7 @@ graph LR
 !!! question "PREDICTION — เขียนคำตอบลงกระดาษก่อนรัน"
     1. address ของ `a`, `b`, `c` จะห่างกันกี่ byte? ทำไม?
     2. ตาราง section 3: `x` เริ่มที่ 250 แล้วบวก 1 ทีละครั้ง 10 ครั้ง — ผลทั้ง 10 บรรทัดเป็นอะไร?
-    3. `int8_t s = 127; s = s + 1;` ได้เท่าไหร่?
+    3. `int8_t s = 127; s = (int8_t)(s + 1);` ได้เท่าไหร่? (ตอบได้ก็ต่อเมื่อรู้ว่าใช้ two's complement — C11 กำหนดเป็น implementation-defined ไม่ใช่ guaranteed)
 
     **วิธีเรียนที่ถูกต้อง: ทำนายก่อน แล้วรันเพื่อ "ตรวจ" ความเข้าใจ ไม่ใช่รันเพื่อ "ดู" คำตอบ**
 
@@ -138,7 +138,7 @@ for (uint8_t i = 0; i <= 255; i++) {
 [{"q":"ลำดับ build process ที่ถูกต้องคือ?","options":["source → linker → compiler → assembler","source → preprocessor → compiler → assembler → linker","source → compiler → preprocessor → linker","ไม่มีขั้นตอน CPU อ่าน C ได้โดยตรง"],"answer":1,"explain":"Preprocessor ขยาย #include/#define ก่อน compiler แปลงเป็น assembly, assembler เป็น machine code, linker เชื่อมทุกชิ้นเป็น binary เดียว"},
 {"q":"1 หลัก hexadecimal แทนกี่ bit?","options":["1 bit","4 bit","8 bit","16 bit"],"answer":1,"explain":"hex หนึ่งหลักมีค่า 0-15 ซึ่งพอดี 4 bit — จึงใช้ 2 หลัก hex คุยกับ register 8-bit ได้สวยงาม"},
 {"q":"uint8_t x = 200; x = x + 100; ผลลัพธ์คือ?","options":["300","44","100","compile error"],"answer":1,"explain":"uint8_t ครอบคลุม 0-255 เท่านั้น ค่า 300 วนกลับเป็น 300-256 = 44 (mod 256)"},
-{"q":"int8_t s = 127; s = s + 1; (two's complement) ได้เท่าไหร่?","options":["128","-128","0","error"],"answer":1,"explain":"127 = 0x7F บวก 1 ได้ 0x80 ซึ่งใน two's complement คือ -128 — ตัวเลขติดลบวนกลับเหมือนกัน (ใน C การให้ signed ล้มโดยไม่ cast จริง ๆ เป็น undefined behavior — โค้ดตัวอย่างจึง cast ชัด ๆ)"},
+{"q":"int8_t s = 127; s = (int8_t)(s + 1); ในระบบ two's complement ได้เท่าไหร่?","options":["128","-128 (ส่วนใหญ่ แต่ C11 ไม่รับประกัน)","0","error"],"answer":1,"explain":"s เล็กน้อยถูก promote เป็น int ก่อนบวก → ได้ 128 (int) การแปลง 128 กลับเป็น int8_t เป็น implementation-defined ใน C11 (§6.3.1.3) ส่วนใหญ่ใช้ two's complement → -128 แต่ไม่ใช่คำตอบที่ถูกต้อง 100% ตามมาตรฐาน C11 signed overflow ระหว่างคำนวณโดยตรง (ไม่ผ่าน cast) เป็น undefined behavior"}
 {"q":"ทำไม firmware ต้องคอมไพล์ด้วย cross-compiler?","options":["เพราะ MCU ช้ากว่า PC","เพราะ PC กับ MCU ใช้ชุดคำสั่งคนละสถาปัตยกรรม","เพราะภาษา C มีหลายเวอร์ชัน","เพราะ Arduino บังคับให้ใช้"],"answer":1,"explain":"binary ที่ PC (x86/ARM64) รันได้ MCU (เช่น Cortex-M, AVR) อ่านไม่เข้าใจ — ต้องคอมไพล์ให้ตรงสถาปัตยกรรมเป้าหมาย"}]
 </div>
 
@@ -159,7 +159,10 @@ for (uint8_t i = 0; i <= 255; i++) {
 - MCU ใช้ **cross-compiler** เพราะสถาปัตยกรรมต่างจาก PC
 - หน่วยความจำ = ตาราง byte ที่มี address ตัวแปร = ป้ายชื่อของช่อง
 - **1 หลัก hex = 4 bit** → hex คือภาษากลางของ register
-- `uint8_t` วนกลับที่ 256, `int8_t` วนที่ -128 — **overflow ไม่ error แต่เงียบ ๆ ผิด**
+- `uint8_t` วนกลับที่ 256 (well-defined wraparound ตามมาตรฐาน C)
+- `int8_t` overflow ระหว่างคำนวณ = **undefined behavior** ใน C11
+- การแปลงค่าเกินช่วงกลับเป็น signed = **implementation-defined** ใน C11 (ส่วนใหญ่ใช้ two's complement → -128 แต่ไม่การับประกัน)
+- **overflow ไม่ error แต่เงียบ ๆ ผิด**
 
 **ความผิดพลาดที่พบบ่อย:** คิดว่า int = 4 ไบต์ทุกที่ (ผิด — ขึ้นกับ platform) · ลืมว่าเลขล้นช่วงไม่มี error ขึ้นมาเตือน
 

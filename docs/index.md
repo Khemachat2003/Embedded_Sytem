@@ -32,6 +32,7 @@ graph LR
 [บท 2 · โปรแกรมแรกบน Wokwi](courses/embedded/02-first-program-wokwi.md) →
 [บท 3 · ปุ่มกด & non-blocking](courses/embedded/03-buttons-nonblocking.md) →
 [บท 4 · Bitwise, Pointer & volatile](courses/embedded/04-c-memory-bitwise-volatile.md)
+⚠️ บทที่ 4 ต้องผ่าน operators/loops/functions/arrays/strings (บท C เสริมที่กำลังสร้าง) ก่อนจึงเริ่มได้เต็มรูปแบบ
 
 ติดตามสถานะหลักสูตรทั้งหมด: [แผนการเรียน 0→100](roadmap.md)
 

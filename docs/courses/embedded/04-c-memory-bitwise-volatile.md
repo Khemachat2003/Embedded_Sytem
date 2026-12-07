@@ -47,14 +47,26 @@
 ทุก peripheral ของ MCU มี "ที่อยู่" คงที่บน memory map (datasheet กำหนด)
 การเขียน driver จึงเริ่มด้วยการชี้ pointer ไปที่ address นั้น:
 
+**ตัวอย่างบน ATmega328P (Arduino UNO) — จาก datasheet ของ ATmega328P:**
+- `DDRB` = address `0x24` (Data Direction Register B)
+- `PORTB` = address `0x25` (Port B Data Register)
+- `PINB` = address `0x23` (Port B Input Pins)
+
 ```c
-volatile uint32_t *gpio_dir = (volatile uint32_t *)0x20200000UL;  /* ตัวอย่าง ARM Cortex-M เท่านั้น — ไม่ใช่ register ของ MCU จริงทุกรุ่น */
-*gpio_dir |= (1 << 5);   /* ตั้งขาเป็น output — เหมือน DDRB ของ AVR แต่คนละ MCU */
-```
-> **ตรวจ datasheet ก่อนใช้จริง:** address `0x20200000UL` ข้างต้นเป็นตัวอย่างเชิงแนวคิดบน ARM Cortex-M บางรุ่น แต่ละ MCU ตาม vendor (STM32, NXP, ESP32, Arduino AVR ฯลฯ) มี memory map คนละอย่าง ต้องเปิด **datasheet / reference manual ของชิปที่คุณใช้** ดู address ของ peripheral จริงก่อนเขียน driver
+/* ตัวอย่างบน ATmega328P — address ตรงนี้เฉพาะชิปนี้เท่านั้น */
+volatile uint8_t *ddrb = (volatile uint8_t *)0x24UL;
+volatile uint8_t *portb = (volatile uint8_t *)0x25UL;
+
+*ddrb  |= (1 << 5);   /* ตั้ง PB5 เป็น output (เทียบเท่า pinMode(13, OUTPUT)) */
+*portb |= (1 << 5);   /* ตั้ง PB5 ออก high (เทียบเท่า digitalWrite(13, HIGH)) */
 ```
 
-บรรทัดเดียวนี้คือสิ่งที่ vendor HAL ทั้งโลก (STM32 HAL, NXP SDK, ESP-IDF) ทำเบื้องหลัง
+**ข้อควรระวังสำคัญ:** address `0x24` / `0x25` ข้างต้นใช้ได้เฉพาะ **ATmega328P** เท่านั้น
+MCU ตัวอื่น (STM32, ESP32, S32K144, nRF5284 ฯลฯ) มี memory map คนละอย่าง
+ต้องเปิด **datasheet / reference manual ของชิปที่คุณใช้** ดู address ของ peripheral จริงก่อนเขียน driver
+การเดาสุ่ม address จะทำให้ hardware พังหรือทำงานผิดได้
+
+บรรทัดเดียวนี้คือสิ่งที่ vendor HAL ทั้งโลก (STM32 HAL, NXP SDK, ESP-IDF, Arduino core) ทำเบื้องหลัง
 
 ## G · volatile — เมื่อโลกภายนอกแก้ตัวแปรเรา
 

@@ -60,14 +60,27 @@ void section_3_overflow(void) {
     }
 }
 
-/* ส่วนที่ 4: ตัวเลขติดลบก็วนกลับเหมือนกัน (two's complement)
- * ทำนายก่อนรัน: int8_t ที่ 127 บวก 1 จะได้เท่าไหร่? */
+/* ส่วนที่ 4: signed vs unsigned overflow — แยกให้ชัด (C11)
+ * ทำนายก่อนรัน: unsigned วนกลับได้แน่นอน สigned overflow คือ undefined behavior
+ * การแปลงค่าเกินช่วงกลับเป็น signed เป็น implementation-defined ใน C11 (§6.3.1.3)
+ */
 void section_4_signed(void) {
     int8_t s = 127;
-    printf("\n== Section 4: signed wrap ==\n");
-    printf("s = %d\n", s);
+    uint8_t u = 255;
+    printf("\n== Section 4: signed vs unsigned overflow ==\n");
+    printf("s = %d (int8_t, เริ่มต้น 127 = 0x7F)\n", s);
+
+    /* Unsigned wraparound: well-defined in C (mod 2^n) */
+    u = (uint8_t)(u + 1);
+    printf("uint8_t u = 255; u + 1 = %u\n", (unsigned int)u);
+    printf("   → unsigned wraparound well-defined: 255+1 mod 256 = 0\n");
+
+    /* Signed: s+1 promotes to int (128), converting 128 → int8_t is implementation-defined (C11) */
     s = (int8_t)(s + 1);
-    printf("s + 1 = %d   (two's complement: 0x7F + 1 = 0x80 = -128; การแปลงค่าเกินช่วงกลับเป็น int8_t เป็น implementation-defined ใน C11 — แทบจะทั้งหมดใช้ two's complement และ C23 กำหนดแล้ว)\n", s);
+    printf("int8_t s = 127; s = (int8_t)(s + 1) = %d\n", (int)s);
+    printf("   → การแปลงค่าเกินช่วง (128 → int8_t) implementation-defined ใน C11\n");
+    printf("   → ส่วนใหญ่ใช้ two's complement ได้ -128 แต่ C11 ไม่รับประกัน (C23 กำหนด two's complement แล้ว)\n");
+    printf("   → signed overflow ระหว่างคำนวณโดยไม่ cast (เช่น s = s + 1 โดยตรง) เป็น undefined behavior ใน C11\n");
 }
 
 int main(void) {

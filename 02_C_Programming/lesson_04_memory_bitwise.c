@@ -52,6 +52,10 @@ void section_2_bitwise(void) {
 /* ----------------------------------------------------------
  * ส่วนที่ 3: Pointer — ทางเข้าสู่ address ของ register
  * driver บน MCU เริ่มจากการชี้ pointer ไปที่ address ของ peripheral
+ * ----------------------------------------------------------
+ * บน PC: ใช้ตัวแปรธรรมดาเป็น "register เสมือน" เพื่อสำรองการชี้ pointer
+ * บน MCU จริง: ต้องเปิด datasheet ดู address ของ peripheral แล้วชี้ไปที่ address นั้น
+ * (ตัวอย่าง ATmega328P จาก datasheet: DDRB=0x24, PORTB=0x25, PINB=0x23)
  * ---------------------------------------------------------- */
 void section_3_pointers(void) {
     printf("\n== Section 3: pointers ==\n");
@@ -62,12 +66,20 @@ void section_3_pointers(void) {
     printf("address        = %p\n", (void *)ptr);
     printf("*ptr           = 0x%08X\n", (unsigned int)*ptr);
 
-    /* memory-mapped I/O: บน MCU เราชี้ไปที่ address ของ peripheral จริง
-     * 0x20000000UL ด้านล่างคือตัวอย่าง address บน ARM Cortex-M เท่านั้น
-     * (ไม่ใช่ register ของ MCU ตัวจริงทุกรุ่น — ดูจริงจาก datasheet ของชิปที่ใช้)
-     * (บน PC ห้าม dereference เพราะไม่ใช่ address ที่ระบบให้เรา — จึงแค่ประกาศไว้) */
-    volatile uint32_t *fake_register = (volatile uint32_t *)0x20000000UL;
-    (void)fake_register;
+    /* Register เสมือนบน PC (สำหรับเรียน pointer ก่อนลงบอร์ดจริง)
+     * บน PC ห้ามชี้ไปที่ address จริงของ hardware เพราะไม่ใช่ address ของเรา
+     * ดังนั้นใช้ตัวแปรธรรมดาแทน register เพื่อฝึก concept ก่อน */
+    volatile uint32_t simulated_register = 0x00000000;
+    volatile uint32_t *reg_ptr = &simulated_register;
+    *reg_ptr |= (1 << 5);   /* ตั้งบิต 5 ของ register เสมือน — เหมือนเขียน DDRB ของ AVR */
+    printf("simulated_register = 0x%08X (หลัง set บิต 5)\n", (unsigned int)simulated_register);
+
+    /* บน MCU จริง (ตัวอย่าง ATmega328P จาก datasheet):
+     *   volatile uint8_t *ddrb = (volatile uint8_t *)0x24UL;  /* DDRB address */
+     *   volatile uint8_t *portb = (volatile uint8_t *)0x25UL; /* PORTB address */
+     *   *ddrb |= (1 << 5);   /* ตั้ง PB5 เป็น output — ต้องดู datasheet ของชิปที่ใช้จริง */
+     * (ไม่ได้รันบน PC เพราะ 0x24/0x25 คือ address ของ AVR ไม่ใช่ PC) */
+    (void)reg_ptr;
 
     /* แบบฝึกหัด 3.1: เขียน swap() ที่รับ pointer สองตัวแล้วสลับค่า */
 }
