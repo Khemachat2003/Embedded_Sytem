@@ -1,0 +1,64 @@
+site_name: Embedded_Class
+site_description: หลักสูตร Embedded Systems 0→100 — เรียนได้โดยไม่ต้องมีบอร์ด พร้อม quiz ตรวจความเข้าใจและ lab บนตัวจำลอง
+
+extra_css:
+  - assets/quiz.css
+
+extra_javascript:
+  - assets/quiz.js
+
+theme:
+  name: material
+  language: th
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: สลับเป็นโหมดมืด
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: สลับเป็นโหมดสว่าง
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.snippets:
+      base_path: [docs, .]
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - หน้าแรก: index.md
+  - เริ่มต้นที่นี่: start-here.md
+  - "บทเรียน":
+      - "01 · C: โปรแกรมทำงานยังไง + ข้อมูล": courses/embedded/01-c-intro-and-data.md
+      - "02 · โปรแกรมแรกบน Wokwi": courses/embedded/02-first-program-wokwi.md
+      - "03 · ปุ่มกด & non-blocking": courses/embedded/03-buttons-nonblocking.md
+      - "04 · C: Bitwise, Pointer & volatile": courses/embedded/04-c-memory-bitwise-volatile.md
+  - "ห้องแล็บฮาร์ดแวร์ (มีบอร์ดจริงเมื่อไหร่)":
+      - "Lab A · เซ็นเซอร์ RS485 วัดแสง": courses/embedded/hardware-labs/rs485-light-sensor.md
+  - "แผนการเรียน 0→100": roadmap.md
+  - ฮาร์ดแวร์: hardware.md
+  - "เอกสารโครงการ":
+      - "โครงหลักสูตรฉบับเต็ม": curriculum/MASTER_CURRICULUM.md
+      - "รายงานการตรวจสอบโครงการ": PROJECT_AUDIT_REPORT.md
