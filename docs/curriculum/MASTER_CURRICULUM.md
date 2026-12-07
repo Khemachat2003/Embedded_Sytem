@@ -45,14 +45,14 @@
 
 | ID | บทเรียน | Prerequisites | อุปกรณ์ | สถานะ |
 |---|---|---|---|---|
-| P1-L07 | Pointer พื้นฐาน, memory addressing, memory-mapped I/O | P1-L05, PH2 บท 2-3 | PC | ✅ (บท 4 บนเว็บ) |
+| P1-L07 | Pointer พื้นฐาน, memory addressing, memory-mapped I/O | P1-L05, PH2 บท 2-3 | PC | 🚧 (รอ P1-L03–P1-L05 สร้างเสร็จก่อน) |
 | P1-L08 | Pointer arithmetic, stack vs heap | P1-L07 | PC | 🚧 |
 
 ### Module 1.3 · โครงสร้างข้อมูล
 
 | ID | บทเรียน | Prerequisites | อุปกรณ์ | สถานะ |
 |---|---|---|---|---|
-| P1-L09 | `struct` / `union` / `enum` | P1-L07 | PC | ✅ (บางส่วนในบท 4) |
+| P1-L09 | `struct` / `union` / `enum` | P1-L07 | PC | 🚧 (รอ P1-L07 พร้อมก่อน) |
 | P1-L10 | Memory alignment & padding | P1-L09 | PC | 🚧 |
 
 ### Module 1.4 · Embedded C เฉพาะทาง
@@ -60,13 +60,13 @@
 | ID | บทเรียน | Prerequisites | อุปกรณ์ | สถานะ |
 |---|---|---|---|---|
 | P1-L11 | Bitwise operations — ภาษาของ register | P1-L02 | PC | ✅ (บท 4 บนเว็บ) |
-| P1-L12 | `const` / `volatile` / `static` / `extern` | P1-L07 | PC | ✅ (บท 4 บนเว็บ) |
+| P1-L12 | `const` / `volatile` / `static` / `extern` | P1-L07 | PC | 🚧 (รอ P1-L07 พร้อมก่อน) |
 | P1-L13 | Preprocessor, header/source, compilation & linking | P1-L01 | PC | 🚧 |
 | P1-L14 | Atomicity, race conditions, reentrancy, compiler optimization | P1-L12 | PC | ✅ (แนวคิดในบท 4) |
 | P1-L15 | Type casting ที่ปลอดภัย + embedded C best practices | ทุกบทก่อนหน้า | PC | 🚧 |
 
-> บท L03-L05 เป็นเงื่อนไข **ก่อน** เรียน L07 อย่างเต็มรูปแบบ — ปัจจุบันบท 4 บนเว็บ
-> (P1-L07/L09/L11/L12) เขียนให้เรียนได้หลังจบบท 1-3 ของฝั่ง MCU lab ก่อน
+> บท L03-L05 เป็นเงื่อนไข **ก่อน** เรียน L07 อย่างเต็มรูปแบบ — ปัจจุบัน L03-L05 ยัง 🚧 (กำลังสร้าง) ดังนั้น L07 (บท 4 บนเว็บ) จึงยังไม่แนะนำให้เรียนจนกว่าจะผ่าน L03-L05 แล้ว
+> (P1-L07/L09/L11/L12) เขียนให้เรียนได้หลังผ่านบท C เสริม P1-L03, P1-L04, P1-L05 แล้วเท่านั้น
 
 ## Phase 2 — Electronics & MCU Architecture (20%)
 
