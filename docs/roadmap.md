@@ -19,14 +19,18 @@
 
 ## บทเรียนที่พร้อมเรียนตอนนี้
 
-**Phase 1 · C Foundation (35%) — เรียนลำดับ 01 → 02 → 03 → 04**
+**Phase 1 · C Foundation (35%) — เรียนลำดับ 01 → 02 → 03 → (บท C เสริม) → 04**
 
 - [ ] [บทที่ 1 · โปรแกรมทำงานยังไง + ข้อมูล (build process, hex, overflow)](courses/embedded/01-c-intro-and-data.md) ✅
 - [ ] [บทที่ 2 · โปรแกรมแรกบน Wokwi (blink + DDRB/PORTB mapping)](courses/embedded/02-first-program-wokwi.md) ✅
 - [ ] [บทที่ 3 · ปุ่มกด & non-blocking (pull-up, millis, debounce)](courses/embedded/03-buttons-nonblocking.md) ✅
-- [ ] [บทที่ 4 · Bitwise, Pointer & volatile (เครื่องมือระดับ register)](courses/embedded/04-c-memory-bitwise-volatile.md) ✅
-  - ⚠️ **ต้องผ่าน operators/loops/functions/arrays/strings (บท C เสริมที่กำลังสร้าง) ก่อน** — ถ้ายังไม่เข้าใจ pointer/array/string แน่น หยุดที่บทนี้แล้วไปทำบท C เสริมให้ครบก่อนค่อยเริ่มบทที่ 4
-- 🚧 บท C เสริมเพิ่มเติม: operators/loops → functions → arrays/strings → pointer เชิงลึก (ต้องทำก่อนบทที่ 4)
+- [ ] [บทที่ 4 · Bitwise, Pointer & volatile (เครื่องมือระดับ register)](courses/embedded/04-c-memory-bitwise-volatile.md) 🚧
+  - ⚠️ **สถานะ: Optional / Prerequisites Incomplete** — ต้องผ่าน operators/loops/functions/arrays/strings (บท C เสริมด้านล่าง) ก่อนจึงเริ่มบทที่ 4 ได้เต็มรูปแบบ
+  - บทนี้อ้างอิง pointer และ memory-mapped register ซึ่งต้องพื้นฐานจากบท C เสริมก่อน
+- 🚧 บท C เสริมที่ต้องทำก่อนบทที่ 4:
+  - [ ] Operators, conditional, loops (P1-L03)
+  - [ ] Functions, scope & lifetime (P1-L04)
+  - [ ] Arrays & strings (P1-L05)
 
 **Phase 2 · MCU Labs (20%) — บนบอร์ดจริง / Wokwi**
 

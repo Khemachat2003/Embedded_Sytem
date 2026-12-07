@@ -61,10 +61,17 @@ volatile uint8_t *portb = (volatile uint8_t *)0x25UL;
 *portb |= (1 << 5);   /* ตั้ง PB5 ออก high (เทียบเท่า digitalWrite(13, HIGH)) */
 ```
 
-**ข้อควรระวังสำคัญ:** address `0x24` / `0x25` ข้างต้นใช้ได้เฉพาะ **ATmega328P** เท่านั้น
-MCU ตัวอื่น (STM32, ESP32, S32K144, nRF5284 ฯลฯ) มี memory map คนละอย่าง
-ต้องเปิด **datasheet / reference manual ของชิปที่คุณใช้** ดู address ของ peripheral จริงก่อนเขียน driver
-การเดาสุ่ม address จะทำให้ hardware พังหรือทำงานผิดได้
+**ข้อควรระวังสำคัญ:** address `0x24` / `0x25` ข้างต้นใช้ได้เฉพาะ **ATmega328P** เท่านั้น (อ้างอิงจาก ATmega328P datasheet)
+
+Memory map แยกตามระดับ:
+| ระดับ | ตัวอย่าง address | หมายเหตุ |
+|-------|------------------|----------|
+| Generic ARM Cortex-M | ไม่มี address คงที่สากล | แต่ละ vendor (STM32, NXP, Nordic ฯลฯ) กำหนด memory map เอง |
+| Vendor-specific peripheral | ต้องดู reference manual | เช่น STM32 GPIOA อาจอยู่ที่ 0x40020000 บนบางรุ่น แต่ต้องดู reference manual ของรุ่นนั้น |
+| ATmega328P register | DDRB = 0x24, PORTB = 0x25 | จาก ATmega328P datasheet เท่านั้น |
+| S32K144 register | ต้องดู S32K144 Reference Manual | NXP กำหนด memory map เอง ต้องอ้างอิงเอกสารของ NXP |
+
+**ห้ามเดาสุ่ม address** — การใช้ address ผิดจะทำให้ hardware พังหรือทำงานผิดได้ ต้องเปิด **datasheet / reference manual ของชิปที่คุณใช้** เสมอ
 
 บรรทัดเดียวนี้คือสิ่งที่ vendor HAL ทั้งโลก (STM32 HAL, NXP SDK, ESP-IDF, Arduino core) ทำเบื้องหลัง
 
@@ -155,7 +162,7 @@ while (!ready) { }        /* ค้างที่นี่ตลอดในเ
 {"q":"reg &= ~(1 << 3) ทำอะไร?","options":["set บิต 3","toggle บิต 3","clear บิต 3 เป็น 0 โดยบิตอื่นไม่เปลี่ยน","เช็คค่าบิต 3"],"answer":2,"explain":"AND กับ mask ที่เป็น 1 ทุกบิตยกเว้นบิต 3 — เท่ากับล้างเฉพาะบิตนั้น และไม่มีปัญหา carry แบบการลบ"},
 {"q":"ตัวแปรแบบไหนต้องประกาศ volatile?","options":["ตัวแปรที่ใช้บ่อย","ตัวแปรที่ถูกแก้ค่าจาก interrupt หรือ hardware นอก flow ปกติ","ตัวแปรค่าคงที่","ตัวแปร float"],"answer":1,"explain":"volatile บอก compiler ว่าค่าเปลี่ยนนอก flow ปกติ — ห้ามตัดการอ่านค่าทิ้ง ไม่งั้นลูปรอ interrupt จะกลายเป็นลูปไม่รู้จบ"},
 {"q":"volatile ช่วยแก้ race condition ของ flag++ ใน ISR กับ main ไหม?","options":["ช่วยได้เต็มที่","ไม่ช่วย — volatile เกี่ยวกับการอ่านค่าใหม่เท่านั้น ไม่ใช่การ lock","ช่วยถ้าใส่ static ด้วย","MCU ไม่มีปัญหานี้"],"answer":1,"explain":"flag++ เป็น read-modify-write — ถูกขัดจังหวะกลางทางได้แม้คอมไพล์ถูก วิธีแก้คือ critical section หรือ atomic operation ไม่ใช่ volatile"},
-{"q":"*(uint32_t *)0x40000000 หมายถึงอะไร?","options":["pointer ผิดกฎหมาย","เข้าถึงค่า 32 บิตที่ address 0x40000000 โดยตรง (memory-mapped I/O)","ค่าคงที่ของ linker","ฟังก์ชันพิเศษ"],"answer":1,"explain":"นี่คือวิธีอ่าน/เขียน register ของ MCU — รูปแบบเดียวกับที่ HAL ของทุก vendor ใช้ภายใน"},
+{"q":"*(uint32_t *)0x40000000 หมายถึงอะไร?","options":["pointer ผิดกฎหมาย","เข้าถึงค่า 32 บิตที่ address 0x40000000 โดยตรง (ตัวอย่าง memory-mapped I/O — address นี้เป็นเพียงตัวอย่าง ไม่ใช่ register ของ MCU จริงทุกรุ่น)","ค่าคงที่ของ linker","ฟังก์ชันพิเศษ"],"answer":1,"explain":"รูปแบบ (uint32_t *)address คือวิธีอ่าน/เขียน memory-mapped I/O — แต่ 0x40000000 เป็นเพียงตัวอย่าง address จำลอง แต่ละ MCU vendor (STM32, NXP, ESP32, ATmega ฯลฯ) มี memory map คนละอย่าง ต้องเปิด reference manual ของชิปที่ใช้ ดู address ของ peripheral จริงก่อนเขียน driver"},
 {"q":"ทำไมบั๊ก volatile มักหายตอนเปิด optimization แล้วโผล่อีกทีตอน release?","options":["บังเอิญ","เพราะ optimizer เป็นคนตัดการอ่านค่าซ้ำทิ้ง — พฤติกรรมต่างกันระหว่าง debug/release","optimization แก้บั๊กให้","ตัวประมวลผลเสีย"],"answer":1,"explain":"compiler มีสิทธิ์ตัดการอ่านค่าที่มันเห็นว่าซ้ำได้ผลเดิม — เมื่อไม่มี volatile มันเห็นว่าโปรแกรมหลักไม่แตะตัวแปรเลย จึงตัดทิ้ง"}]
 </div>
 
